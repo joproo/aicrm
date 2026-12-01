@@ -42,3 +42,6 @@ next-env.d.ts
 
 # example env file (names only) is committed
 !.env.example
+
+# vercel/supabase CLI local files
+/supabase/.temp/
