@@ -56,6 +56,7 @@
 - 토큰·세션 값은 로그와 API 응답에 남기지 않는다
 - 로그인이 있으면 새 API는 `requireUser()`로 세션을 확인한다
 - 새 테이블에는 RLS를 켜고 `crm_app` 정책을 붙인다
+- 새 테이블은 `anon`·`authenticated` 권한도 회수한다 (`web/db/schema.sql`의 `leads` 블록을 그대로 따른다)
 - **운영 DB(Supabase)에 쓰는 SQL은 반드시 실행 전에 나에게 확인**받는다
 - 운영 DB 조회는 읽기 전용으로: `npx supabase db query "<SELECT ...>" --read-only --remote=<ref>` (ref는 `https://<ref>.supabase.co`의 앞부분, 로그인은 내가 `! npx supabase login`으로 직접)
 - 데이터를 옮기거나 지우는 마이그레이션 전에는 `pg_dump`로 백업하고 파일 위치를 알려 준다 (백업 파일은 저장소 밖에)

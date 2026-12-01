@@ -27,6 +27,20 @@ begin
 end $$;
 
 grant usage on schema public to crm_app;
+
+-- 새 테이블에도 아래 순서(회수 → GRANT → RLS → 정책)를 똑같이 적용한다.
+revoke all on leads from public;
+-- Supabase의 API 역할은 차단한다. 로컬에는 없는 역할이라 있을 때만 실행한다.
+do $$
+declare
+  api_role text;
+begin
+  for api_role in select rolname from pg_roles where rolname in ('anon', 'authenticated') loop
+    execute format('revoke all on leads from %I', api_role);
+  end loop;
+end $$;
+
+revoke all on leads from crm_app;
 grant select, insert, update, delete on leads to crm_app;
 
 alter table leads enable row level security;

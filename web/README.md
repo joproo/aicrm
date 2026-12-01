@@ -51,6 +51,31 @@ Next.js(App Router) + React + TypeScript + PostgreSQL(`pg`, ORM 없음). 배포 
 | `DELETE /api/leads/[id]` | 삭제 |
 | `POST /api/leads/[id]/move` | 단계 이동 (`{"stage": "nego"}`) |
 
+## 배포 (Vercel + Supabase)
+
+- Vercel의 Root Directory는 `web`, 함수 리전은 도쿄 `hnd1`(`vercel.json`)입니다. Supabase 프로젝트도 도쿄에 둡니다.
+- 연결: 로컬은 `DATABASE_URL`, Vercel은 `POSTGRES_URL`(없으면 `DATABASE_URL`)을 씁니다. 원격 DB는 SSL로 접속하되 인증서는 검증하지 않습니다.
+- `POSTGRES_URL`은 pooler 주소(포트 6543), 사용자 `crm_app.<프로젝트 ref>`여야 합니다.
+
+### 처음 연결하는 순서
+
+1. 스키마와 샘플 적용: `web/`에서 아래 명령으로 복사해 Supabase SQL Editor에 붙여넣고 실행합니다. `schema.sql` 먼저, `seed.sql` 다음입니다.
+
+   ```
+   Get-Content -Raw -Encoding UTF8 db\schema.sql | Set-Clipboard
+   Get-Content -Raw -Encoding UTF8 db\seed.sql | Set-Clipboard
+   ```
+
+2. 비밀번호와 환경 변수: 일반 PowerShell 창에서 실행하고 안내를 따릅니다. 주소는 Supabase의 Connect → Transaction pooler 값을 비밀번호를 채우지 않은 채 넣습니다.
+
+   ```
+   node scripts/supabase-setup.mjs "postgresql://postgres.<ref>:[YOUR-PASSWORD]@<호스트>:6543/postgres"
+   ```
+
+3. Vercel에서 다시 배포합니다.
+
+다시 실행하면 `crm_app` 비밀번호가 바뀌므로 `POSTGRES_URL`도 새 값으로 바꾸고 재배포해야 합니다.
+
 ## 주의
 
 - **로그인이 없습니다.** 그래서 이 컴퓨터(127.0.0.1)에서만 접속되게 실행합니다. 로그인을 추가하기 전에는 인터넷에 배포하지 마세요.
