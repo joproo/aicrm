@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipeline CRM — Design System</title>
+<style>
+/* =========================================================
+   DESIGN TOKENS — prototype/index.html 의 :root 와 동일하게 유지
+   ========================================================= */
+:root {
+  /* Brand · Violet */
+  --violet-50:  #F3F0FF;
+  --violet-100: #E6E0FF;
+  --violet-200: #CFC4FF;
+  --violet-300: #AE9CFB;
+  --violet-400: #8C74F4;
+  --violet-500: #6C4FE8;
+  --violet-600: #5A3BD6;
+  --violet-700: #4A2DB8;
+  --violet-800: #3B2496;
+  --violet-900: #2A1A6E;
+
+  /* Accent · Coral */
+  --coral-50:  #FFF1EA;
+  --coral-100: #FFDCCB;
+  --coral-500: #F2885B;
+  --coral-600: #E5703F;
+
+  /* Status */
+  --green-50:  #E6F7F0;  --green-500: #22B07D;  --green-700: #16835B;
+  --red-50:    #FDECEC;  --red-500:   #E5484D;  --red-700:   #B8262B;
+  --amber-50:  #FFF6E0;  --amber-500: #F5A524;  --amber-700: #A86B00;
+  --blue-50:   #EAF1FF;  --blue-500:  #3E7BFA;
+
+  /* Neutral */
+  --ink-900: #1E1B39;   /* 본문 텍스트 */
+  --ink-600: #5B5975;   /* 보조 텍스트 */
+  --ink-400: #8A88A3;   /* 라벨 · 캡션 */
+  --ink-300: #B5B3C9;   /* 비활성 */
+  --line:    #ECEAF5;   /* 구분선 · 테두리 */
+  --canvas:  #F6F5FC;   /* 콘텐츠 영역 배경 */
+  --surface: #FFFFFF;   /* 카드 */
+  --sunken:  #EFEDF8;   /* 칸반 컬럼 · 눌린 영역 */
+
+  /* Semantic */
+  --primary:        var(--violet-600);
+  --primary-hover:  var(--violet-700);
+  --primary-soft:   var(--violet-50);
+  --accent:         var(--coral-500);
+  --accent-hover:   var(--coral-600);
+  --text:           var(--ink-900);
+  --text-muted:     var(--ink-400);
+  --success:        var(--green-500);
+  --danger:         var(--red-500);
+  --warning:        var(--amber-500);
+
+  /* Gradients */
+  --grad-frame:   linear-gradient(160deg, #6C4FE8 0%, #4A2DB8 100%);
+  --grad-feature: linear-gradient(140deg, #6C4FE8 0%, #3B2496 100%);
+
+  /* Typography */
+  --font: "Pretendard", "Nunito", "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --fs-xs: 11px; --fs-sm: 12px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 20px; --fs-2xl: 26px; --fs-3xl: 32px;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700; --fw-heavy: 800;
+
+  /* Spacing (4px grid) */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+
+  /* Radius */
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 24px; --r-frame: 28px; --r-pill: 999px;
+
+  /* Elevation */
+  --shadow-1: 0 1px 2px rgba(42, 26, 110, .04), 0 2px 8px rgba(42, 26, 110, .05);
+  --shadow-2: 0 4px 14px rgba(42, 26, 110, .08);
+  --shadow-3: 0 16px 40px rgba(42, 26, 110, .18);
+  --ring: 0 0 0 3px rgba(108, 79, 232, .22);
+
+  /* Motion */
+  --ease: cubic-bezier(.2, .7, .3, 1);
+  --dur: .18s;
+}
+
+/* =========================================================
+   BASE + COMPONENTS (prototype 과 같은 클래스명)
+   ========================================================= */
+* { box-sizing: border-box; }
+body { margin: 0; font-family: var(--font); color: var(--text); font-size: var(--fs-md); background: var(--grad-frame); }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 38px; padding: 0 16px; border-radius: var(--r-pill);
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-900);
+  font-weight: var(--fw-semibold); cursor: pointer; white-space: nowrap;
+  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.btn:hover { background: var(--violet-50); }
+.btn:focus-visible { outline: none; box-shadow: var(--ring); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(90, 59, 214, .28); }
+.btn.primary:hover { background: var(--primary-hover); }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(242, 136, 91, .3); }
+.btn.accent:hover { background: var(--accent-hover); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--ink-600); }
+.btn.ghost:hover { background: var(--violet-50); color: var(--primary); }
+.btn.danger { color: var(--danger); }
+.btn.danger:hover { background: var(--red-50); }
+.btn.sm { height: 30px; padding: 0 12px; font-size: var(--fs-sm); }
+.btn.icon { width: 38px; padding: 0; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Inputs */
+.input, .select {
+  height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-pill);
+  background: var(--surface); transition: border-color var(--dur), box-shadow var(--dur);
+}
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--violet-400); box-shadow: var(--ring); }
+.search { position: relative; }
+.search .input { padding-left: 38px; background: var(--violet-50); border-color: transparent; width: 260px; }
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--violet-500); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: var(--fs-sm); color: var(--ink-600); font-weight: var(--fw-semibold); }
+.field .input, .field .select { border-radius: var(--r-md); }
+.textarea { border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 14px; min-height: 80px; resize: vertical; }
+
+/* Badges & tags */
+.badge { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
+.badge.up      { background: var(--green-50); color: var(--green-700); }
+.badge.down    { background: var(--red-50);   color: var(--red-700); }
+.badge.warn    { background: var(--amber-50); color: var(--amber-700); }
+.badge.brand   { background: var(--violet-50); color: var(--violet-700); }
+.badge.neutral { background: var(--sunken); color: var(--ink-600); }
+.tag { font-size: var(--fs-xs); padding: 3px 8px; border-radius: var(--r-sm); background: var(--sunken); color: var(--ink-600); font-weight: var(--fw-medium); }
+
+/* Avatar */
+.avatar { width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; font-size: var(--fs-xs); font-weight: var(--fw-bold); box-shadow: 0 0 0 2px #fff; }
+
+/* Cards */
+.card-surface { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-1); border: 1px solid var(--line); }
+.stat { padding: var(--sp-4) var(--sp-5); display: flex; flex-direction: column; gap: 6px; }
+.stat-head { display: flex; justify-content: space-between; align-items: center; color: var(--ink-400); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.stat-icon { width: 34px; height: 34px; border-radius: var(--r-md); display: grid; place-items: center; background: var(--violet-50); color: var(--primary); }
+.stat-value { font-size: var(--fs-2xl); font-weight: var(--fw-heavy); letter-spacing: -.5px; font-variant-numeric: tabular-nums; }
+.stat-foot { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--ink-400); }
+.stat.feature { background: var(--grad-feature); color: #fff; border: 0; box-shadow: var(--shadow-3); position: relative; overflow: hidden; }
+.stat.feature .stat-head, .stat.feature .stat-foot { color: rgba(255,255,255,.75); }
+.stat.feature .stat-icon { background: rgba(255,255,255,.16); color: #fff; }
+.stat.feature::after { content: ""; position: absolute; right: -40px; bottom: -60px; width: 180px; height: 180px; border-radius: 50%; border: 22px solid rgba(255,255,255,.07); }
+.progress { height: 6px; border-radius: var(--r-pill); background: rgba(255,255,255,.2); overflow: hidden; }
+.progress > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+
+/* Kanban */
+.column { background: var(--sunken); border-radius: var(--r-lg); width: 272px; padding-bottom: var(--sp-3); }
+.col-head { padding: 14px 14px 10px; }
+.col-title { display: flex; align-items: center; gap: 8px; font-weight: var(--fw-bold); }
+.dot { width: 8px; height: 8px; border-radius: 50%; }
+.count { color: var(--ink-600); font-weight: var(--fw-bold); font-size: var(--fs-xs); background: var(--surface); border-radius: var(--r-pill); padding: 2px 8px; }
+.col-sum { color: var(--ink-400); font-size: var(--fs-sm); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.cards { padding: 0 10px; display: flex; flex-direction: column; gap: 10px; }
+.card {
+  background: var(--surface); border-radius: var(--r-md); padding: 12px 14px; box-shadow: var(--shadow-1);
+  border: 1px solid transparent; cursor: grab; position: relative;
+  transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease), border-color var(--dur);
+}
+.card:hover { box-shadow: var(--shadow-2); transform: translateY(-1px); border-color: var(--violet-100); }
+.card::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; }
+.card.p-high::before { background: var(--red-500); }
+.card.p-mid::before { background: var(--amber-500); }
+.card.p-low::before { background: var(--ink-300); }
+.card-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card-company { font-weight: var(--fw-bold); }
+.card-value { font-weight: var(--fw-heavy); color: var(--primary); font-variant-numeric: tabular-nums; }
+.card-contact { color: var(--ink-400); font-size: var(--fs-sm); margin-top: 2px; }
+.card-meta { display: flex; gap: 6px; margin-top: 10px; align-items: center; flex-wrap: wrap; }
+.card-meta .avatar { margin-left: auto; width: 24px; height: 24px; }
+
+/* Sidebar nav */
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--r-md); color: rgba(255,255,255,.8); font-weight: var(--fw-semibold); cursor: pointer; }
+.nav-item:hover { background: rgba(255,255,255,.1); color: #fff; }
+.nav-item.active { background: #fff; color: var(--primary); box-shadow: var(--shadow-2); }
+
+/* Modal & toast */
+.modal { background: var(--surface); border-radius: var(--r-xl); box-shadow: var(--shadow-3); width: 420px; overflow: hidden; }
+.modal-head { padding: 18px 22px; border-bottom: 1px solid var(--line); font-weight: var(--fw-bold); font-size: var(--fs-lg); }
+.modal-body { padding: 18px 22px; display: grid; gap: 12px; }
+.modal-foot { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; justify-content: flex-end; gap: 8px; background: var(--canvas); }
+.toast { display: inline-flex; align-items: center; gap: 8px; background: var(--violet-900); color: #fff; padding: 11px 18px; border-radius: var(--r-pill); box-shadow: var(--shadow-3); font-weight: var(--fw-semibold); }
+
+/* =========================================================
+   DOC LAYOUT (문서 전용)
+   ========================================================= */
+.frame { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+.doc-side { padding: 28px 16px; color: #fff; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: var(--fw-heavy); font-size: var(--fs-lg); padding: 0 14px 24px; }
+.logo-mark { width: 32px; height: 32px; border-radius: 10px; background: #fff; color: var(--primary); display: grid; place-items: center; font-weight: 900; }
+.doc-side nav { display: flex; flex-direction: column; gap: 4px; }
+.doc-side a { text-decoration: none; }
+.doc-main { background: var(--canvas); border-radius: var(--r-frame) 0 0 var(--r-frame); padding: 40px 48px 80px; min-width: 0; }
+.doc-main > header h1 { font-size: var(--fs-3xl); margin: 0; letter-spacing: -.8px; }
+.doc-main > header p { color: var(--ink-600); max-width: 720px; line-height: 1.7; }
+section.doc { margin-top: 48px; scroll-margin-top: 24px; }
+section.doc > h2 { font-size: var(--fs-xl); margin: 0 0 6px; }
+section.doc > p.lead { color: var(--ink-600); margin: 0 0 20px; line-height: 1.6; }
+.panel { background: var(--surface); border-radius: var(--r-lg); border: 1px solid var(--line); padding: 24px; box-shadow: var(--shadow-1); }
+.panel + .panel { margin-top: 16px; }
+.grid > .panel + .panel, .row > .panel + .panel { margin-top: 0; }
+.panel h3 { margin: 0 0 14px; font-size: var(--fs-md); color: var(--ink-600); }
+.row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.grid { display: grid; gap: 16px; }
+.g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.swatches { display: grid; grid-template-columns: repeat(10, 1fr); border-radius: var(--r-md); overflow: hidden; }
+.sw { height: 64px; padding: 8px; font-size: 10px; display: flex; flex-direction: column; justify-content: flex-end; font-variant-numeric: tabular-nums; }
+.sw b { font-size: 11px; }
+.chip { display: flex; gap: 12px; align-items: center; }
+.chip i { width: 44px; height: 44px; border-radius: var(--r-md); flex: none; border: 1px solid rgba(0,0,0,.04); }
+.chip small { display: block; color: var(--ink-400); font-family: ui-monospace, Consolas, monospace; }
+.type-row { display: grid; grid-template-columns: 140px 1fr 160px; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.type-row:last-child { border: 0; }
+.type-row code, .spec code { font-family: ui-monospace, Consolas, monospace; font-size: var(--fs-sm); color: var(--violet-700); }
+.muted { color: var(--ink-400); font-size: var(--fs-sm); }
+.box { height: 72px; background: var(--violet-100); display: grid; place-items: center; font-size: var(--fs-sm); color: var(--violet-800); font-weight: var(--fw-semibold); }
+.spacer-bar { height: 12px; background: var(--violet-400); border-radius: 3px; }
+.spec { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.spec th, .spec td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.spec th { color: var(--ink-400); font-weight: var(--fw-semibold); }
+.do-dont { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.do-dont div { padding: 16px; border-radius: var(--r-md); line-height: 1.7; font-size: var(--fs-sm); }
+.do { background: var(--green-50); }
+.dont { background: var(--red-50); }
+.do b { color: var(--green-700); } .dont b { color: var(--red-700); }
+@media (max-width: 960px) {
+  .frame { grid-template-columns: 1fr; } .doc-side { display: none; }
+  .doc-main { border-radius: 0; padding: 24px; }
+  .g4, .g3 { grid-template-columns: repeat(2, 1fr); }
+  .swatches { grid-template-columns: repeat(5, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="frame">
+  <aside class="doc-side">
+    <div class="logo"><span class="logo-mark">P</span>Pipeline DS</div>
+    <nav>
+      <a class="nav-item active" href="#principles">원칙</a>
+      <a class="nav-item" href="#color">색상</a>
+      <a class="nav-item" href="#type">타이포그래피</a>
+      <a class="nav-item" href="#space">간격 · 모서리 · 그림자</a>
+      <a class="nav-item" href="#buttons">버튼</a>
+      <a class="nav-item" href="#forms">입력</a>
+      <a class="nav-item" href="#badges">배지 · 태그 · 아바타</a>
+      <a class="nav-item" href="#stats">지표 카드</a>
+      <a class="nav-item" href="#kanban">칸반</a>
+      <a class="nav-item" href="#overlay">모달 · 토스트</a>
+      <a class="nav-item" href="#layout">레이아웃</a>
+    </nav>
+  </aside>
+
+  <main class="doc-main">
+    <header>
+      <span class="badge brand">v1.0 · 2026-12-01</span>
+      <h1 style="margin-top:12px">Pipeline CRM Design System</h1>
+      <p>보라색 프레임 안에 밝은 콘텐츠 판이 놓이고, 둥근 흰 카드가 부드러운 그림자로 떠 있는 대시보드 스타일입니다.
+        모든 값은 아래 <code>:root</code> 토큰으로 정의되어 있으며, <code>prototype/index.html</code>은 같은 토큰과 같은 클래스명을 사용합니다.</p>
+    </header>
+
+    <!-- 원칙 -->
+    <section class="doc" id="principles">
+      <h2>원칙</h2>
+      <p class="lead">세 가지 규칙만 지키면 화면이 한 톤으로 유지됩니다.</p>
+      <div class="grid g3">
+        <div class="panel"><h3>1 · 보라는 구조, 코랄은 행동</h3><p class="muted" style="margin:0;line-height:1.7">보라(Violet)는 프레임·주요 버튼·강조 숫자에 씁니다. 코랄(Coral)은 한 화면에 한두 개, 꼭 눌러야 할 곳에만 씁니다.</p></div>
+        <div class="panel"><h3>2 · 둥글고 가볍게</h3><p class="muted" style="margin:0;line-height:1.7">카드는 16px, 버튼·검색창은 완전한 알약(pill) 모양. 테두리보다 옅은 그림자로 층을 나눕니다.</p></div>
+        <div class="panel"><h3>3 · 숫자가 주인공</h3><p class="muted" style="margin:0;line-height:1.7">금액·지표는 굵게(800) 크게, 라벨은 작고 흐리게. 숫자는 항상 <code>tabular-nums</code>로 정렬합니다.</p></div>
+      </div>
+    </section>
+
+    <!-- 색상 -->
+    <section class="doc" id="color">
+      <h2>색상</h2>
+      <p class="lead">Violet 10단계가 기본 축입니다. 600이 Primary, 50이 옅은 배경입니다.</p>
+      <div class="panel">
+        <h3>Violet · Brand</h3>
+        <div class="swatches">
+          <div class="sw" style="background:#F3F0FF"><b>50</b>#F3F0FF</div>
+          <div class="sw" style="background:#E6E0FF"><b>100</b>#E6E0FF</div>
+          <div class="sw" style="background:#CFC4FF"><b>200</b>#CFC4FF</div>
+          <div class="sw" style="background:#AE9CFB"><b>300</b>#AE9CFB</div>
+          <div class="sw" style="background:#8C74F4;color:#fff"><b>400</b>#8C74F4</div>
+          <div class="sw" style="background:#6C4FE8;color:#fff"><b>500</b>#6C4FE8</div>
+          <div class="sw" style="background:#5A3BD6;color:#fff"><b>600 ★</b>#5A3BD6</div>
+          <div class="sw" style="background:#4A2DB8;color:#fff"><b>700</b>#4A2DB8</div>
+          <div class="sw" style="background:#3B2496;color:#fff"><b>800</b>#3B2496</div>
+          <div class="sw" style="background:#2A1A6E;color:#fff"><b>900</b>#2A1A6E</div>
+        </div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="panel">
+          <h3>Accent · Status</h3>
+          <div class="grid g2">
+            <div class="chip"><i style="background:var(--coral-500)"></i><div><b>Coral 500</b><small>--accent · #F2885B</small></div></div>
+            <div class="chip"><i style="background:var(--green-500)"></i><div><b>Green 500</b><small>--success · #22B07D</small></div></div>
+            <div class="chip"><i style="background:var(--red-500)"></i><div><b>Red 500</b><small>--danger · #E5484D</small></div></div>
+            <div class="chip"><i style="background:var(--amber-500)"></i><div><b>Amber 500</b><small>--warning · #F5A524</small></div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Neutral</h3>
+          <div class="grid g2">
+            <div class="chip"><i style="background:var(--ink-900)"></i><div><b>Ink 900</b><small>--text · #1E1B39</small></div></div>
+            <div class="chip"><i style="background:var(--ink-400)"></i><div><b>Ink 400</b><small>--text-muted · #8A88A3</small></div></div>
+            <div class="chip"><i style="background:var(--canvas)"></i><div><b>Canvas</b><small>--canvas · #F6F5FC</small></div></div>
+            <div class="chip"><i style="background:var(--sunken)"></i><div><b>Sunken</b><small>--sunken · #EFEDF8</small></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="grid g2" style="margin-top:16px">
+        <div class="panel"><h3>Gradient · Frame</h3><div style="height:72px;border-radius:12px;background:var(--grad-frame)"></div><p class="muted">사이드바와 앱 바깥 프레임. <code>--grad-frame</code></p></div>
+        <div class="panel"><h3>Gradient · Feature</h3><div style="height:72px;border-radius:12px;background:var(--grad-feature)"></div><p class="muted">화면당 하나뿐인 강조 카드. <code>--grad-feature</code></p></div>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <h3>파이프라인 단계 색</h3>
+        <div class="row">
+          <span class="badge neutral"><span class="dot" style="background:#AE9CFB"></span>신규 리드</span>
+          <span class="badge neutral"><span class="dot" style="background:#8C74F4"></span>컨택</span>
+          <span class="badge neutral"><span class="dot" style="background:#6C4FE8"></span>미팅</span>
+          <span class="badge neutral"><span class="dot" style="background:#3E7BFA"></span>제안</span>
+          <span class="badge neutral"><span class="dot" style="background:#F2885B"></span>협상</span>
+          <span class="badge neutral"><span class="dot" style="background:#22B07D"></span>성사</span>
+          <span class="badge neutral"><span class="dot" style="background:#B5B3C9"></span>실패</span>
+        </div>
+        <p class="muted">초반은 옅은 보라 → 진행될수록 진해지고, 마감 직전(협상)은 코랄, 결과는 초록/회색.</p>
+      </div>
+    </section>
+
+    <!-- 타이포 -->
+    <section class="doc" id="type">
+      <h2>타이포그래피</h2>
+      <p class="lead">설치된 시스템 글꼴을 사용합니다 (Pretendard → Segoe UI → 맑은 고딕 순). 별도 설치나 네트워크가 필요 없습니다.</p>
+      <div class="panel">
+        <div class="type-row"><code>3xl · 32 / 800</code><div style="font-size:32px;font-weight:800;letter-spacing:-.8px">파이프라인 개요</div><span class="muted">페이지 제목</span></div>
+        <div class="type-row"><code>2xl · 26 / 800</code><div style="font-size:26px;font-weight:800;letter-spacing:-.5px">151,100,000원</div><span class="muted">지표 숫자</span></div>
+        <div class="type-row"><code>xl · 20 / 700</code><div style="font-size:20px;font-weight:700">섹션 제목</div><span class="muted">섹션 · 모달 제목</span></div>
+        <div class="type-row"><code>md · 14 / 700</code><div style="font-size:14px;font-weight:700">대성제조</div><span class="muted">카드 제목 · 컬럼명</span></div>
+        <div class="type-row"><code>md · 14 / 400</code><div style="font-size:14px">본문 텍스트는 14px 기본 굵기를 사용합니다.</div><span class="muted">본문</span></div>
+        <div class="type-row"><code>sm · 12 / 600</code><div style="font-size:12px;font-weight:600;color:var(--ink-400)">진행 중 파이프라인</div><span class="muted">라벨 · 캡션</span></div>
+        <div class="type-row"><code>xs · 11 / 700</code><div><span class="badge up">+12%</span></div><span class="muted">배지 · 태그</span></div>
+      </div>
+    </section>
+
+    <!-- 간격 -->
+    <section class="doc" id="space">
+      <h2>간격 · 모서리 · 그림자</h2>
+      <p class="lead">4px 격자. 카드 안쪽 16–20px, 카드 사이 12–16px, 섹션 사이 24–32px.</p>
+      <div class="grid g3">
+        <div class="panel">
+          <h3>Spacing</h3>
+          <div class="grid" style="gap:8px">
+            <div class="row"><code style="width:60px">sp-1</code><div class="spacer-bar" style="width:4px"></div><span class="muted">4</span></div>
+            <div class="row"><code style="width:60px">sp-2</code><div class="spacer-bar" style="width:8px"></div><span class="muted">8</span></div>
+            <div class="row"><code style="width:60px">sp-3</code><div class="spacer-bar" style="width:12px"></div><span class="muted">12</span></div>
+            <div class="row"><code style="width:60px">sp-4</code><div class="spacer-bar" style="width:16px"></div><span class="muted">16</span></div>
+            <div class="row"><code style="width:60px">sp-6</code><div class="spacer-bar" style="width:24px"></div><span class="muted">24</span></div>
+            <div class="row"><code style="width:60px">sp-8</code><div class="spacer-bar" style="width:32px"></div><span class="muted">32</span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Radius</h3>
+          <div class="grid g2" style="gap:10px">
+            <div class="box" style="border-radius:8px">sm · 8</div>
+            <div class="box" style="border-radius:12px">md · 12</div>
+            <div class="box" style="border-radius:16px">lg · 16</div>
+            <div class="box" style="border-radius:24px">xl · 24</div>
+            <div class="box" style="border-radius:28px 0 0 28px">frame · 28</div>
+            <div class="box" style="border-radius:999px">pill</div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Elevation</h3>
+          <div class="grid" style="gap:16px">
+            <div class="box" style="background:#fff;box-shadow:var(--shadow-1);border-radius:12px">shadow-1 · 카드</div>
+            <div class="box" style="background:#fff;box-shadow:var(--shadow-2);border-radius:12px">shadow-2 · hover</div>
+            <div class="box" style="background:#fff;box-shadow:var(--shadow-3);border-radius:12px">shadow-3 · 모달</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 버튼 -->
+    <section class="doc" id="buttons">
+      <h2>버튼</h2>
+      <p class="lead">모든 버튼은 알약 모양, 높이 38px (작은 버튼 30px).</p>
+      <div class="panel">
+        <div class="row">
+          <button class="btn primary">+ 새 리드</button>
+          <button class="btn accent">업그레이드</button>
+          <button class="btn">기본</button>
+          <button class="btn ghost">고스트</button>
+          <button class="btn danger">삭제</button>
+          <button class="btn sm">작은 버튼</button>
+          <button class="btn icon" aria-label="더보기">⋯</button>
+          <button class="btn primary" disabled>비활성</button>
+        </div>
+      </div>
+      <div class="panel">
+        <table class="spec">
+          <tr><th>종류</th><th>클래스</th><th>쓰는 곳</th></tr>
+          <tr><td>Primary</td><td><code>.btn.primary</code></td><td>화면의 주 행동 (새 리드, 저장)</td></tr>
+          <tr><td>Accent</td><td><code>.btn.accent</code></td><td>화면당 최대 1개, 특별히 눈에 띄어야 할 행동</td></tr>
+          <tr><td>Default</td><td><code>.btn</code></td><td>취소, 보조 행동</td></tr>
+          <tr><td>Ghost</td><td><code>.btn.ghost</code></td><td>툴바 · 메뉴 안의 가벼운 행동</td></tr>
+          <tr><td>Danger</td><td><code>.btn.danger</code></td><td>삭제 등 되돌릴 수 없는 행동 (확인 창 필수)</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <!-- 입력 -->
+    <section class="doc" id="forms">
+      <h2>입력</h2>
+      <p class="lead">툴바의 검색 · 필터는 알약형, 모달 안의 폼 필드는 12px 모서리. 포커스 시 보라 링.</p>
+      <div class="panel">
+        <div class="row">
+          <label class="search">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input class="input" placeholder="회사, 담당자, 메모 검색">
+          </label>
+          <select class="select"><option>모든 영업담당</option></select>
+        </div>
+        <div class="grid g3" style="margin-top:20px">
+          <div class="field"><label>회사명 *</label><input class="input" value="대성제조"></div>
+          <div class="field"><label>단계</label><select class="select"><option>제안</option></select></div>
+          <div class="field"><label>다음 액션 날짜</label><input class="input" type="date"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 배지 -->
+    <section class="doc" id="badges">
+      <h2>배지 · 태그 · 아바타</h2>
+      <p class="lead">배지는 상태(증감 · 경고)를, 태그는 정보(다음 액션 · 날짜)를 나타냅니다.</p>
+      <div class="panel">
+        <div class="row">
+          <span class="badge up">▲ 12%</span>
+          <span class="badge down">▼ 3.5%</span>
+          <span class="badge warn">오늘</span>
+          <span class="badge down">⚠ 기한 지남</span>
+          <span class="badge brand">확률 60%</span>
+          <span class="badge neutral">11건</span>
+          <span class="tag">견적서 발송</span>
+          <span class="tag">12-03</span>
+          <span class="avatar" style="background:#5A3BD6">이</span>
+          <span class="avatar" style="background:#F2885B">김</span>
+          <span class="avatar" style="background:#22B07D">정</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 지표 카드 -->
+    <section class="doc" id="stats">
+      <h2>지표 카드</h2>
+      <p class="lead">흰 카드 3개 + 그라디언트 강조 카드 1개. 강조 카드는 화면당 하나만 사용합니다.</p>
+      <div class="grid g4">
+        <div class="card-surface stat">
+          <div class="stat-head">진행 중 파이프라인<span class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg></span></div>
+          <div class="stat-value">1.5억</div>
+          <div class="stat-foot"><span class="badge neutral">8건</span>진행 중</div>
+        </div>
+        <div class="card-surface stat">
+          <div class="stat-head">가중 예상 매출<span class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span></div>
+          <div class="stat-value">6,729만</div>
+          <div class="stat-foot"><span class="badge brand">확률 반영</span></div>
+        </div>
+        <div class="card-surface stat">
+          <div class="stat-head">성사 금액<span class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span></div>
+          <div class="stat-value">2,420만</div>
+          <div class="stat-foot"><span class="badge up">2건</span>성사</div>
+        </div>
+        <div class="card-surface stat feature">
+          <div class="stat-head">성사율<span class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span></div>
+          <div class="stat-value">67%</div>
+          <div class="progress"><span style="width:67%"></span></div>
+          <div class="stat-foot">성사 2 / 종료 3건</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 칸반 -->
+    <section class="doc" id="kanban">
+      <h2>칸반</h2>
+      <p class="lead">컬럼은 Sunken 배경, 카드는 흰 카드. 왼쪽 3px 막대가 우선순위(빨강 높음 · 노랑 보통 · 회색 낮음), 금액은 보라 굵은 숫자.</p>
+      <div class="panel" style="background:var(--canvas)">
+        <div class="row" style="align-items:flex-start">
+          <div class="column">
+            <div class="col-head">
+              <div class="col-title"><span class="dot" style="background:#3E7BFA"></span>제안<span class="count">2</span></div>
+              <div class="col-sum">54,000,000원 · 확률 60%</div>
+            </div>
+            <div class="cards">
+              <div class="card p-high">
+                <div class="card-top"><div class="card-company">대성제조</div><div class="card-value">5,400만</div></div>
+                <div class="card-contact">장태호 부장</div>
+                <div class="card-meta"><span class="tag">견적서 후속 콜</span><span class="badge down">⚠ 11-30</span><span class="avatar" style="background:#5A3BD6">김</span></div>
+              </div>
+              <div class="card p-low">
+                <div class="card-top"><div class="card-company">예시 상사</div><div class="card-value">320만</div></div>
+                <div class="card-contact">담당자 미정</div>
+                <div class="card-meta"><span class="tag">자료 송부</span><span class="tag">12-08</span><span class="avatar" style="background:#22B07D">정</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="panel" style="flex:1;min-width:260px;box-shadow:none">
+            <table class="spec">
+              <tr><th>요소</th><th>규칙</th></tr>
+              <tr><td>컬럼</td><td>폭 272px, <code>--sunken</code>, 모서리 16</td></tr>
+              <tr><td>카드</td><td>모서리 12, <code>--shadow-1</code> → hover 시 <code>--shadow-2</code> + 1px 위로</td></tr>
+              <tr><td>드래그 중</td><td>카드 투명도 .4, 놓을 컬럼은 보라 점선 + <code>--violet-50</code></td></tr>
+              <tr><td>기한</td><td>지남 = <code>.badge.down</code>, 오늘 = <code>.badge.warn</code>, 그 외 = <code>.tag</code></td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 모달 -->
+    <section class="doc" id="overlay">
+      <h2>모달 · 토스트</h2>
+      <p class="lead">모달은 모서리 24, 배경은 보라 기운의 반투명 어둠(<code>rgba(42,26,110,.45)</code>) + 흐림.</p>
+      <div class="panel" style="background:rgba(42,26,110,.45);display:flex;gap:24px;align-items:center;flex-wrap:wrap">
+        <div class="modal">
+          <div class="modal-head">리드 수정</div>
+          <div class="modal-body">
+            <div class="field"><label>회사명 *</label><input class="input" value="라온핀테크"></div>
+            <div class="field"><label>메모</label><textarea class="textarea">계약 조건 조율 중</textarea></div>
+          </div>
+          <div class="modal-foot"><button class="btn danger" style="margin-right:auto">삭제</button><button class="btn">취소</button><button class="btn primary">저장</button></div>
+        </div>
+        <div class="toast">라온핀테크 → 성사 🎉</div>
+      </div>
+    </section>
+
+    <!-- 레이아웃 -->
+    <section class="doc" id="layout">
+      <h2>레이아웃</h2>
+      <p class="lead">보라 프레임(사이드바) 위에 왼쪽 모서리가 둥근 Canvas 판을 얹습니다. 이 문서 자체가 같은 구조입니다.</p>
+      <div class="panel">
+        <div style="display:grid;grid-template-columns:120px 1fr;height:200px;border-radius:16px;overflow:hidden;background:var(--grad-frame)">
+          <div style="padding:14px;display:flex;flex-direction:column;gap:6px">
+            <div style="height:18px;width:60%;background:rgba(255,255,255,.9);border-radius:6px"></div>
+            <div style="height:24px;margin-top:12px;background:#fff;border-radius:8px"></div>
+            <div style="height:24px;background:rgba(255,255,255,.15);border-radius:8px"></div>
+            <div style="height:24px;background:rgba(255,255,255,.15);border-radius:8px"></div>
+          </div>
+          <div style="background:var(--canvas);border-radius:20px 0 0 20px;padding:14px;display:grid;grid-template-rows:20px 50px 1fr;gap:10px">
+            <div style="display:flex;justify-content:space-between"><div style="width:30%;background:var(--ink-900);border-radius:4px;opacity:.8"></div><div style="width:25%;background:var(--violet-100);border-radius:99px"></div></div>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px"><i style="background:#fff;border-radius:8px"></i><i style="background:#fff;border-radius:8px"></i><i style="background:#fff;border-radius:8px"></i><i style="background:var(--grad-feature);border-radius:8px"></i></div>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px"><i style="background:var(--sunken);border-radius:8px"></i><i style="background:var(--sunken);border-radius:8px"></i><i style="background:var(--sunken);border-radius:8px"></i><i style="background:var(--sunken);border-radius:8px"></i><i style="background:var(--sunken);border-radius:8px"></i></div>
+          </div>
+        </div>
+        <table class="spec" style="margin-top:16px">
+          <tr><th>영역</th><th>규칙</th></tr>
+          <tr><td>사이드바</td><td>폭 232px, <code>--grad-frame</code>, 활성 메뉴는 흰 알약</td></tr>
+          <tr><td>콘텐츠 판</td><td><code>--canvas</code>, 왼쪽 모서리 28, 안쪽 여백 24–32</td></tr>
+          <tr><td>상단 바</td><td>왼쪽 페이지 제목(26/800), 오른쪽 검색 · 필터 · 주 버튼</td></tr>
+          <tr><td>900px 이하</td><td>사이드바 숨김, 지표 카드 2열</td></tr>
+        </table>
+      </div>
+      <div class="do-dont" style="margin-top:16px">
+        <div class="do"><b>해야 할 것</b><br>· 색은 토큰 변수로만 지정<br>· 강조 카드 · 코랄 버튼은 화면당 1개<br>· 금액은 굵게, 라벨은 흐리게</div>
+        <div class="dont"><b>하지 말 것</b><br>· 새 hex 값을 직접 쓰기<br>· 카드에 진한 테두리 + 그림자 동시 사용<br>· 각진(0px) 버튼이나 입력창</div>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

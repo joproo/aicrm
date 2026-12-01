@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pipeline CRM</title>
+<style>
+/* =========================================================
+   DESIGN TOKENS — docs/design-system/index.html 과 동일
+   ========================================================= */
+:root {
+  --violet-50:  #F3F0FF; --violet-100: #E6E0FF; --violet-200: #CFC4FF; --violet-300: #AE9CFB; --violet-400: #8C74F4;
+  --violet-500: #6C4FE8; --violet-600: #5A3BD6; --violet-700: #4A2DB8; --violet-800: #3B2496; --violet-900: #2A1A6E;
+  --coral-50: #FFF1EA; --coral-100: #FFDCCB; --coral-500: #F2885B; --coral-600: #E5703F;
+  --green-50: #E6F7F0; --green-500: #22B07D; --green-700: #16835B;
+  --red-50:   #FDECEC; --red-500:   #E5484D; --red-700:   #B8262B;
+  --amber-50: #FFF6E0; --amber-500: #F5A524; --amber-700: #A86B00;
+  --blue-50:  #EAF1FF; --blue-500:  #3E7BFA;
+  --ink-900: #1E1B39; --ink-600: #5B5975; --ink-400: #8A88A3; --ink-300: #B5B3C9;
+  --line: #ECEAF5; --canvas: #F6F5FC; --surface: #FFFFFF; --sunken: #EFEDF8;
+
+  --primary: var(--violet-600); --primary-hover: var(--violet-700); --primary-soft: var(--violet-50);
+  --accent: var(--coral-500); --accent-hover: var(--coral-600);
+  --text: var(--ink-900); --text-muted: var(--ink-400);
+  --success: var(--green-500); --danger: var(--red-500); --warning: var(--amber-500);
+
+  --grad-frame:   linear-gradient(160deg, #6C4FE8 0%, #4A2DB8 100%);
+  --grad-feature: linear-gradient(140deg, #6C4FE8 0%, #3B2496 100%);
+
+  --font: "Pretendard", "Nunito", "Segoe UI", "Malgun Gothic", "Apple SD Gothic Neo", system-ui, sans-serif;
+  --fs-xs: 11px; --fs-sm: 12px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 20px; --fs-2xl: 26px; --fs-3xl: 32px;
+  --fw-regular: 400; --fw-medium: 500; --fw-semibold: 600; --fw-bold: 700; --fw-heavy: 800;
+
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px;
+  --r-sm: 8px; --r-md: 12px; --r-lg: 16px; --r-xl: 24px; --r-frame: 28px; --r-pill: 999px;
+
+  --shadow-1: 0 1px 2px rgba(42, 26, 110, .04), 0 2px 8px rgba(42, 26, 110, .05);
+  --shadow-2: 0 4px 14px rgba(42, 26, 110, .08);
+  --shadow-3: 0 16px 40px rgba(42, 26, 110, .18);
+  --ring: 0 0 0 3px rgba(108, 79, 232, .22);
+  --ease: cubic-bezier(.2, .7, .3, 1); --dur: .18s;
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; font-family: var(--font); color: var(--text); font-size: var(--fs-md); background: var(--grad-frame); }
+button, input, select, textarea { font: inherit; color: inherit; }
+
+/* ---------- App frame ---------- */
+.app { display: grid; grid-template-columns: 232px 1fr; height: 100vh; }
+.sidebar { padding: 28px 16px; color: #fff; display: flex; flex-direction: column; gap: 24px; overflow-y: auto; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: var(--fw-heavy); font-size: var(--fs-lg); padding: 0 14px; }
+.logo-mark { width: 32px; height: 32px; border-radius: 10px; background: #fff; color: var(--primary); display: grid; place-items: center; font-weight: 900; }
+.nav-label { font-size: var(--fs-xs); font-weight: var(--fw-bold); letter-spacing: .6px; color: rgba(255,255,255,.55); padding: 0 14px 8px; text-transform: uppercase; }
+.nav { display: flex; flex-direction: column; gap: 4px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--r-md);
+  color: rgba(255,255,255,.82); font-weight: var(--fw-semibold); cursor: pointer; border: 0; background: none; width: 100%; text-align: left;
+  transition: background var(--dur) var(--ease), color var(--dur);
+}
+.nav-item:hover { background: rgba(255,255,255,.1); color: #fff; }
+.nav-item.active { background: #fff; color: var(--primary); box-shadow: var(--shadow-2); }
+.nav-item .dot { box-shadow: 0 0 0 2px rgba(255,255,255,.25); }
+.nav-item .n { margin-left: auto; font-size: var(--fs-xs); font-weight: var(--fw-bold); background: rgba(255,255,255,.14); border-radius: var(--r-pill); padding: 1px 8px; }
+.side-foot { margin-top: auto; background: rgba(255,255,255,.1); border-radius: var(--r-lg); padding: 16px; font-size: var(--fs-sm); line-height: 1.6; color: rgba(255,255,255,.85); }
+.side-foot b { color: #fff; display: block; font-size: var(--fs-md); margin-bottom: 2px; }
+.side-foot .btn { margin-top: 10px; width: 100%; }
+
+.main { background: var(--canvas); border-radius: var(--r-frame) 0 0 var(--r-frame); display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+
+/* ---------- Top bar ---------- */
+.topbar { display: flex; align-items: center; gap: 16px; padding: 24px 32px 0; flex-wrap: wrap; }
+.topbar h1 { margin: 0; font-size: var(--fs-2xl); font-weight: var(--fw-heavy); letter-spacing: -.5px; }
+.topbar .sub { color: var(--ink-400); font-size: var(--fs-sm); margin-top: 2px; }
+.toolbar { display: flex; gap: 8px; align-items: center; margin-left: auto; flex-wrap: wrap; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 38px; padding: 0 16px; border-radius: var(--r-pill);
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-900);
+  font-weight: var(--fw-semibold); cursor: pointer; white-space: nowrap;
+  transition: background var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.btn:hover { background: var(--violet-50); }
+.btn:focus-visible { outline: none; box-shadow: var(--ring); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(90, 59, 214, .28); }
+.btn.primary:hover { background: var(--primary-hover); }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(242, 136, 91, .3); }
+.btn.accent:hover { background: var(--accent-hover); }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--ink-600); }
+.btn.ghost:hover { background: var(--violet-50); color: var(--primary); }
+.btn.danger { color: var(--danger); }
+.btn.danger:hover { background: var(--red-50); }
+.btn.icon { width: 38px; padding: 0; }
+
+/* ---------- Inputs ---------- */
+.input, .select {
+  height: 38px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--r-pill);
+  background: var(--surface); transition: border-color var(--dur), box-shadow var(--dur);
+}
+.input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--violet-400); box-shadow: var(--ring); }
+.search { position: relative; display: flex; }
+.search .input { padding-left: 38px; background: var(--violet-50); border-color: transparent; width: 240px; }
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--violet-500); pointer-events: none; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-size: var(--fs-sm); color: var(--ink-600); font-weight: var(--fw-semibold); }
+.field .input, .field .select { border-radius: var(--r-md); }
+.textarea { border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px 14px; min-height: 80px; resize: vertical; background: var(--surface); }
+.req { color: var(--danger); }
+
+/* ---------- Menu ---------- */
+.menu { position: relative; }
+.menu-list {
+  position: absolute; right: 0; top: 44px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--r-md); box-shadow: var(--shadow-3); min-width: 200px; padding: 6px; z-index: 20; display: none;
+}
+.menu-list.open { display: block; }
+.menu-list button { display: block; width: 100%; text-align: left; padding: 9px 12px; border: 0; background: none; border-radius: var(--r-sm); cursor: pointer; font-weight: var(--fw-medium); }
+.menu-list button:hover { background: var(--violet-50); color: var(--primary); }
+.menu-list hr { border: 0; border-top: 1px solid var(--line); margin: 6px 4px; }
+.menu-list .danger-item { color: var(--danger); }
+.menu-list .danger-item:hover { background: var(--red-50); color: var(--danger); }
+
+/* ---------- Badges · tags · avatar ---------- */
+.badge { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 9px; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: var(--fw-bold); white-space: nowrap; }
+.badge.up      { background: var(--green-50); color: var(--green-700); }
+.badge.down    { background: var(--red-50);   color: var(--red-700); }
+.badge.warn    { background: var(--amber-50); color: var(--amber-700); }
+.badge.brand   { background: var(--violet-50); color: var(--violet-700); }
+.badge.neutral { background: var(--sunken); color: var(--ink-600); }
+.tag { font-size: var(--fs-xs); padding: 3px 8px; border-radius: var(--r-sm); background: var(--sunken); color: var(--ink-600); font-weight: var(--fw-medium); max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar { width: 24px; height: 24px; border-radius: 50%; display: inline-grid; place-items: center; color: #fff; font-size: var(--fs-xs); font-weight: var(--fw-bold); box-shadow: 0 0 0 2px #fff; flex: none; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+/* ---------- Stat cards ---------- */
+.metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 20px 32px 0; }
+.stat { background: var(--surface); border-radius: var(--r-lg); box-shadow: var(--shadow-1); border: 1px solid var(--line); padding: var(--sp-4) var(--sp-5); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.stat-head { display: flex; justify-content: space-between; align-items: center; color: var(--ink-400); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+.stat-icon { width: 34px; height: 34px; border-radius: var(--r-md); display: grid; place-items: center; background: var(--violet-50); color: var(--primary); }
+.stat-value { font-size: var(--fs-2xl); font-weight: var(--fw-heavy); letter-spacing: -.5px; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat-foot { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--ink-400); flex-wrap: wrap; }
+.stat.feature { background: var(--grad-feature); color: #fff; border: 0; box-shadow: var(--shadow-3); position: relative; overflow: hidden; }
+.stat.feature .stat-head, .stat.feature .stat-foot { color: rgba(255,255,255,.75); }
+.stat.feature .stat-icon { background: rgba(255,255,255,.16); color: #fff; }
+.stat.feature::after { content: ""; position: absolute; right: -40px; bottom: -60px; width: 180px; height: 180px; border-radius: 50%; border: 22px solid rgba(255,255,255,.07); pointer-events: none; }
+.progress { height: 6px; border-radius: var(--r-pill); background: rgba(255,255,255,.2); overflow: hidden; }
+.progress > span { display: block; height: 100%; background: var(--accent); border-radius: inherit; transition: width .4s var(--ease); }
+
+/* ---------- Board ---------- */
+.board { flex: 1; display: flex; gap: 14px; padding: 20px 32px 28px; overflow-x: auto; align-items: flex-start; min-height: 0; }
+.column { flex: 0 0 272px; background: var(--sunken); border-radius: var(--r-lg); display: flex; flex-direction: column; max-height: 100%; transition: background var(--dur), box-shadow var(--dur); }
+.column.flash { box-shadow: 0 0 0 3px var(--violet-300); }
+.col-head { padding: 14px 14px 10px; }
+.col-title { display: flex; align-items: center; gap: 8px; font-weight: var(--fw-bold); }
+.count { color: var(--ink-600); font-weight: var(--fw-bold); font-size: var(--fs-xs); background: var(--surface); border-radius: var(--r-pill); padding: 2px 8px; }
+.col-sum { color: var(--ink-400); font-size: var(--fs-sm); margin-top: 4px; font-variant-numeric: tabular-nums; }
+.col-add { margin-left: auto; border: 0; background: var(--surface); cursor: pointer; color: var(--primary); width: 26px; height: 26px; border-radius: 50%; font-size: 16px; line-height: 1; font-weight: var(--fw-bold); box-shadow: var(--shadow-1); transition: background var(--dur), color var(--dur); }
+.col-add:hover { background: var(--primary); color: #fff; }
+.cards { padding: 2px 10px 14px; overflow-y: auto; min-height: 60px; display: flex; flex-direction: column; gap: 10px; }
+.column.drag-over { outline: 2px dashed var(--violet-400); outline-offset: -2px; background: var(--violet-50); }
+
+.card {
+  background: var(--surface); border-radius: var(--r-md); padding: 12px 14px; box-shadow: var(--shadow-1);
+  border: 1px solid transparent; cursor: grab; position: relative; user-select: none;
+  transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease), border-color var(--dur);
+}
+.card:hover { box-shadow: var(--shadow-2); transform: translateY(-1px); border-color: var(--violet-100); }
+.card.dragging { opacity: .4; }
+.card::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 0 3px 3px 0; }
+.card.p-high::before { background: var(--red-500); }
+.card.p-mid::before  { background: var(--amber-500); }
+.card.p-low::before  { background: var(--ink-300); }
+.card-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.card-company { font-weight: var(--fw-bold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-value { font-weight: var(--fw-heavy); color: var(--primary); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.card-contact { color: var(--ink-400); font-size: var(--fs-sm); margin-top: 2px; }
+.card-meta { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+.card-meta .avatar { margin-left: auto; }
+.empty { color: var(--ink-400); font-size: var(--fs-sm); text-align: center; padding: 20px 0; border: 1.5px dashed var(--violet-200); border-radius: var(--r-md); }
+
+/* ---------- Modal ---------- */
+.backdrop { position: fixed; inset: 0; background: rgba(42, 26, 110, .45); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+.backdrop.open { display: flex; }
+.modal { background: var(--surface); border-radius: var(--r-xl); box-shadow: var(--shadow-3); width: 580px; max-width: 100%; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+.modal-head { padding: 18px 22px; border-bottom: 1px solid var(--line); display: flex; align-items: center; }
+.modal-head h2 { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-bold); }
+.modal-close { margin-left: auto; }
+.modal-body { padding: 18px 22px; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+.history { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 14px; }
+.history h3 { font-size: var(--fs-sm); color: var(--ink-600); margin: 0 0 8px; font-weight: var(--fw-semibold); }
+.history ul { margin: 0; padding: 0; list-style: none; font-size: var(--fs-sm); color: var(--ink-600); max-height: 130px; overflow-y: auto; }
+.history li { padding: 6px 10px; border-radius: var(--r-sm); }
+.history li:nth-child(odd) { background: var(--canvas); }
+.history time { color: var(--ink-400); margin-right: 8px; font-variant-numeric: tabular-nums; }
+.modal-foot { padding: 14px 22px; border-top: 1px solid var(--line); display: flex; gap: 8px; background: var(--canvas); }
+.modal-foot .spacer { flex: 1; }
+
+/* ---------- Toast ---------- */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: var(--violet-900); color: #fff; padding: 11px 18px; border-radius: var(--r-pill); box-shadow: var(--shadow-3);
+  font-weight: var(--fw-semibold); opacity: 0; transition: all var(--dur) var(--ease); pointer-events: none; z-index: 60;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) { .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main { border-radius: 0; }
+  .topbar, .metrics, .board { padding-left: 16px; padding-right: 16px; }
+  .toolbar { margin-left: 0; width: 100%; }
+  .search, .search .input { flex: 1; width: auto; }
+  .modal-body { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><span class="logo-mark">P</span>Pipeline CRM</div>
+
+    <div>
+      <div class="nav-label">보기</div>
+      <div class="nav">
+        <button class="nav-item active" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>
+          파이프라인
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="nav-label">단계로 이동</div>
+      <div class="nav" id="stageNav"></div>
+    </div>
+
+    <div class="side-foot">
+      <b>데이터 백업</b>
+      리드는 이 브라우저에만 저장됩니다. 정기적으로 백업해 두세요.
+      <button class="btn accent" type="button" id="backupBtn">JSON 백업 받기</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <h1>파이프라인</h1>
+        <div class="sub" id="todayLabel"></div>
+      </div>
+      <div class="toolbar">
+        <label class="search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" class="input" type="search" placeholder="회사, 담당자, 메모 검색">
+        </label>
+        <select id="ownerFilter" class="select"><option value="">모든 영업담당</option></select>
+        <select id="priorityFilter" class="select">
+          <option value="">모든 우선순위</option>
+          <option value="high">높음</option>
+          <option value="mid">보통</option>
+          <option value="low">낮음</option>
+        </select>
+        <button class="btn primary" id="addBtn">+ 새 리드</button>
+        <div class="menu">
+          <button class="btn icon" id="menuBtn" aria-label="더보기">⋯</button>
+          <div class="menu-list" id="menuList">
+            <button data-act="csv">CSV 내보내기</button>
+            <button data-act="export">JSON 백업 내보내기</button>
+            <button data-act="import">JSON 백업 불러오기</button>
+            <hr>
+            <button data-act="sample">샘플 데이터로 초기화</button>
+            <button data-act="clear" class="danger-item">모든 데이터 삭제</button>
+          </div>
+        </div>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </div>
+    </header>
+
+    <section class="metrics">
+      <div class="stat">
+        <div class="stat-head">진행 중 파이프라인
+          <span class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18l-7 8v6l-4 2v-8z"/></svg></span>
+        </div>
+        <div class="stat-value" id="mOpen">-</div>
+        <div class="stat-foot" id="mOpenSub"></div>
+      </div>
+      <div class="stat">
+        <div class="stat-head">가중 예상 매출
+          <span class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg></span>
+        </div>
+        <div class="stat-value" id="mWeighted">-</div>
+        <div class="stat-foot"><span class="badge brand">단계별 확률 반영</span></div>
+      </div>
+      <div class="stat">
+        <div class="stat-head">성사 금액
+          <span class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+        </div>
+        <div class="stat-value" id="mWon">-</div>
+        <div class="stat-foot" id="mWonSub"></div>
+      </div>
+      <div class="stat feature">
+        <div class="stat-head">성사율
+          <span class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg></span>
+        </div>
+        <div class="stat-value" id="mRate">-</div>
+        <div class="progress"><span id="mRateBar" style="width:0"></span></div>
+        <div class="stat-foot" id="mRateSub"></div>
+      </div>
+    </section>
+
+    <main class="board" id="board"></main>
+  </div>
+</div>
+
+<div class="backdrop" id="backdrop">
+  <form class="modal" id="form" autocomplete="off">
+    <div class="modal-head">
+      <h2 id="formTitle">새 리드</h2>
+      <button type="button" class="btn ghost icon modal-close" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>회사명 <span class="req">*</span></label><input class="input" name="company" required></div>
+      <div class="field"><label>담당자(고객)</label><input class="input" name="contact"></div>
+      <div class="field"><label>이메일</label><input class="input" name="email" type="email"></div>
+      <div class="field"><label>전화</label><input class="input" name="phone"></div>
+      <div class="field"><label>예상 금액 (원)</label><input class="input" name="value" type="text" inputmode="numeric" placeholder="0"></div>
+      <div class="field"><label>단계</label><select class="select" name="stage"></select></div>
+      <div class="field"><label>우선순위</label>
+        <select class="select" name="priority"><option value="high">높음</option><option value="mid">보통</option><option value="low">낮음</option></select>
+      </div>
+      <div class="field"><label>영업담당</label><input class="input" name="owner" list="ownerList"><datalist id="ownerList"></datalist></div>
+      <div class="field"><label>다음 액션</label><input class="input" name="nextAction" placeholder="예: 견적서 발송"></div>
+      <div class="field"><label>다음 액션 날짜</label><input class="input" name="nextDate" type="date"></div>
+      <div class="field"><label>유입 경로</label>
+        <select class="select" name="source"><option value="">선택</option><option>웹사이트</option><option>소개</option><option>콜드콜</option><option>이벤트</option><option>광고</option><option>기타</option></select>
+      </div>
+      <div class="field"><label>예상 마감일</label><input class="input" name="closeDate" type="date"></div>
+      <div class="field full"><label>메모</label><textarea class="textarea" name="notes"></textarea></div>
+      <div class="history" id="history" hidden><h3>활동 기록</h3><ul id="historyList"></ul></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn danger" id="deleteBtn" hidden>삭제</button>
+      <span class="spacer"></span>
+      <button type="button" class="btn" data-close>취소</button>
+      <button type="submit" class="btn primary">저장</button>
+    </div>
+  </form>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'pipeline-crm-v1';
+
+  // 단계 색: 디자인 시스템 "파이프라인 단계 색" 참고
+  const STAGES = [
+    { id: 'lead',     name: '신규 리드', color: '#AE9CFB', prob: 0.10 },
+    { id: 'contact',  name: '컨택',      color: '#8C74F4', prob: 0.20 },
+    { id: 'meeting',  name: '미팅',      color: '#6C4FE8', prob: 0.40 },
+    { id: 'proposal', name: '제안',      color: '#3E7BFA', prob: 0.60 },
+    { id: 'nego',     name: '협상',      color: '#F2885B', prob: 0.80 },
+    { id: 'won',      name: '성사',      color: '#22B07D', prob: 1.00 },
+    { id: 'lost',     name: '실패',      color: '#B5B3C9', prob: 0.00 },
+  ];
+  const STAGE = Object.fromEntries(STAGES.map(s => [s.id, s]));
+  const PRIORITY_LABEL = { high: '높음', mid: '보통', low: '낮음' };
+  const OWNER_COLORS = ['#5A3BD6', '#F2885B', '#22B07D', '#3E7BFA', '#8C74F4', '#E5484D', '#16835B'];
+
+  // ---------- State ----------
+  let leads = load();
+  let editingId = null;
+  let draggingId = null;
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+  function todayStr(offset = 0) {
+    const d = new Date(); d.setDate(d.getDate() + offset);
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+  }
+  function nowStr() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, '0');
+    return `${todayStr()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  }
+
+  function sampleData() {
+    const mk = (company, contact, value, stage, priority, owner, nextAction, nextOffset, source, notes = '') => ({
+      id: uid(), company, contact, email: '', phone: '', value, stage, priority, owner,
+      nextAction, nextDate: nextOffset == null ? '' : todayStr(nextOffset), source,
+      closeDate: '', notes, createdAt: nowStr(),
+      history: [{ at: nowStr(), text: `리드 생성 (${STAGE[stage].name})` }],
+    });
+    return [
+      mk('한빛소프트웨어', '김민준 팀장', 12000000, 'lead', 'mid', '이서연', '소개 메일 발송', 1, '웹사이트'),
+      mk('그린푸드', '박지훈 대리', 4500000, 'lead', 'low', '정우성', '첫 통화', 3, '광고'),
+      mk('스마트물류', '최유나 과장', 28000000, 'contact', 'high', '이서연', '니즈 파악 콜', 0, '소개', '물류 자동화 관심 높음'),
+      mk('오렌지헬스', '정하늘 실장', 9000000, 'contact', 'mid', '정우성', '자료 송부', -2, '이벤트'),
+      mk('블루오션 마케팅', '윤서준 대표', 15000000, 'meeting', 'high', '김도윤', '데모 미팅', 2, '콜드콜'),
+      mk('미래교육', '한지민 팀장', 7600000, 'meeting', 'mid', '이서연', '요구사항 정리', 5, '웹사이트'),
+      mk('대성제조', '장태호 부장', 54000000, 'proposal', 'high', '김도윤', '견적서 후속 콜', -1, '소개', '경쟁사 2곳 비교 중'),
+      mk('라온핀테크', '서예린 매니저', 21000000, 'nego', 'high', '정우성', '계약 조건 조율', 1, '이벤트'),
+      mk('하늘여행사', '오승현 과장', 6200000, 'won', 'mid', '이서연', '온보딩 킥오프', 7, '웹사이트'),
+      mk('코어시스템즈', '문가영 팀장', 18000000, 'won', 'high', '김도윤', '', null, '소개'),
+      mk('씨앤디상사', '임재현 차장', 8000000, 'lost', 'low', '정우성', '', null, '콜드콜', '예산 동결'),
+    ];
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) return JSON.parse(raw);
+    } catch (e) { console.warn(e); }
+    return sampleData();
+  }
+  function save() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(leads)); }
+    catch (e) { console.warn('저장 실패', e); }
+  }
+
+  // ---------- Formatting ----------
+  function won(n) {
+    n = Number(n) || 0;
+    if (Math.abs(n) >= 100000000) return (n / 100000000).toFixed(n % 100000000 ? 1 : 0) + '억';
+    if (Math.abs(n) >= 10000) return Math.round(n / 10000).toLocaleString('ko-KR') + '만';
+    return n.toLocaleString('ko-KR');
+  }
+  function fullWon(n) { return (Number(n) || 0).toLocaleString('ko-KR') + '원'; }
+  function parseNum(s) { return Number(String(s).replace(/[^\d]/g, '')) || 0; }
+  function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+  function ownerColor(name) {
+    let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return OWNER_COLORS[h % OWNER_COLORS.length];
+  }
+  function dateTag(dateStr) {
+    if (!dateStr) return '';
+    const t = todayStr();
+    if (dateStr < t) return `<span class="badge down" title="기한 지남">⚠ ${dateStr.slice(5)}</span>`;
+    if (dateStr === t) return `<span class="badge warn">오늘</span>`;
+    return `<span class="tag">${dateStr.slice(5)}</span>`;
+  }
+
+  // ---------- Filters ----------
+  const $ = id => document.getElementById(id);
+  const searchEl = $('search'), ownerEl = $('ownerFilter'), prioEl = $('priorityFilter');
+
+  function filtered() {
+    const q = searchEl.value.trim().toLowerCase();
+    const owner = ownerEl.value, prio = prioEl.value;
+    return leads.filter(l =>
+      (!owner || l.owner === owner) &&
+      (!prio || l.priority === prio) &&
+      (!q || [l.company, l.contact, l.notes, l.nextAction, l.email, l.owner].join(' ').toLowerCase().includes(q))
+    );
+  }
+
+  function refreshOwners() {
+    const owners = [...new Set(leads.map(l => l.owner).filter(Boolean))].sort();
+    const cur = ownerEl.value;
+    ownerEl.innerHTML = '<option value="">모든 영업담당</option>' + owners.map(o => `<option>${esc(o)}</option>`).join('');
+    ownerEl.value = owners.includes(cur) ? cur : '';
+    $('ownerList').innerHTML = owners.map(o => `<option value="${esc(o)}">`).join('');
+  }
+
+  // ---------- Render ----------
+  const board = $('board');
+  const stageNav = $('stageNav');
+
+  function render() {
+    refreshOwners();
+    const list = filtered();
+    board.innerHTML = '';
+    for (const s of STAGES) {
+      const items = list.filter(l => l.stage === s.id)
+        .sort((a, b) => (a.nextDate || '9999').localeCompare(b.nextDate || '9999'));
+      const sum = items.reduce((t, l) => t + (Number(l.value) || 0), 0);
+      const col = document.createElement('div');
+      col.className = 'column';
+      col.dataset.stage = s.id;
+      col.innerHTML = `
+        <div class="col-head">
+          <div class="col-title">
+            <span class="dot" style="background:${s.color}"></span>${s.name}
+            <span class="count">${items.length}</span>
+            <button class="col-add" title="${s.name}에 리드 추가" data-add="${s.id}">+</button>
+          </div>
+          <div class="col-sum">${fullWon(sum)}${s.id !== 'won' && s.id !== 'lost' ? ` · 확률 ${Math.round(s.prob * 100)}%` : ''}</div>
+        </div>
+        <div class="cards">
+          ${items.length ? items.map(cardHTML).join('') : '<div class="empty">여기로 카드를 끌어오세요</div>'}
+        </div>`;
+      board.appendChild(col);
+    }
+    stageNav.innerHTML = STAGES.map(s => `
+      <button class="nav-item" type="button" data-goto="${s.id}">
+        <span class="dot" style="background:${s.color}"></span>${s.name}
+        <span class="n">${list.filter(l => l.stage === s.id).length}</span>
+      </button>`).join('');
+    renderMetrics();
+  }
+
+  function cardHTML(l) {
+    const closed = l.stage === 'won' || l.stage === 'lost';
+    return `
+      <div class="card p-${l.priority || 'mid'}" draggable="true" data-id="${l.id}">
+        <div class="card-top">
+          <div class="card-company" title="${esc(l.company)}">${esc(l.company)}</div>
+          <div class="card-value">${won(l.value)}</div>
+        </div>
+        ${l.contact ? `<div class="card-contact">${esc(l.contact)}</div>` : ''}
+        <div class="card-meta">
+          ${!closed && l.nextAction ? `<span class="tag" title="${esc(l.nextAction)}">${esc(l.nextAction)}</span>` : ''}
+          ${!closed ? dateTag(l.nextDate) : ''}
+          ${l.owner ? `<span class="avatar" style="background:${ownerColor(l.owner)}" title="${esc(l.owner)}">${esc(l.owner[0])}</span>` : ''}
+        </div>
+      </div>`;
+  }
+
+  function renderMetrics() {
+    const list = filtered();
+    const open = list.filter(l => l.stage !== 'won' && l.stage !== 'lost');
+    const wonL = list.filter(l => l.stage === 'won');
+    const lostL = list.filter(l => l.stage === 'lost');
+    const sum = arr => arr.reduce((t, l) => t + (Number(l.value) || 0), 0);
+    const weighted = Math.round(open.reduce((t, l) => t + (Number(l.value) || 0) * STAGE[l.stage].prob, 0));
+    const overdue = open.filter(l => l.nextDate && l.nextDate < todayStr()).length;
+
+    const setVal = (id, n) => { const el = $(id); el.textContent = won(n) + '원'; el.title = fullWon(n); };
+    setVal('mOpen', sum(open));
+    setVal('mWeighted', weighted);
+    setVal('mWon', sum(wonL));
+    $('mOpenSub').innerHTML = `<span class="badge neutral">${open.length}건</span>진행 중` +
+      (overdue ? ` <span class="badge down">⚠ 기한 지남 ${overdue}</span>` : '');
+    $('mWonSub').innerHTML = `<span class="badge up">${wonL.length}건</span>성사 완료`;
+    const closed = wonL.length + lostL.length;
+    const rate = closed ? Math.round(wonL.length / closed * 100) : 0;
+    $('mRate').textContent = closed ? rate + '%' : '-';
+    $('mRateBar').style.width = rate + '%';
+    $('mRateSub').textContent = `성사 ${wonL.length} / 종료 ${closed}건`;
+  }
+
+  stageNav.addEventListener('click', e => {
+    const id = e.target.closest('[data-goto]')?.dataset.goto;
+    const col = id && board.querySelector(`.column[data-stage="${id}"]`);
+    if (!col) return;
+    col.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    col.classList.add('flash');
+    setTimeout(() => col.classList.remove('flash'), 900);
+  });
+
+  // ---------- Drag & Drop ----------
+  board.addEventListener('dragstart', e => {
+    const card = e.target.closest('.card');
+    if (!card) return;
+    draggingId = card.dataset.id;
+    card.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', draggingId);
+  });
+  board.addEventListener('dragend', e => {
+    e.target.closest('.card')?.classList.remove('dragging');
+    board.querySelectorAll('.drag-over').forEach(c => c.classList.remove('drag-over'));
+    draggingId = null;
+  });
+  board.addEventListener('dragover', e => {
+    const col = e.target.closest('.column');
+    if (!col || !draggingId) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    board.querySelectorAll('.drag-over').forEach(c => c !== col && c.classList.remove('drag-over'));
+    col.classList.add('drag-over');
+  });
+  board.addEventListener('dragleave', e => {
+    const col = e.target.closest('.column');
+    if (col && !col.contains(e.relatedTarget)) col.classList.remove('drag-over');
+  });
+  board.addEventListener('drop', e => {
+    const col = e.target.closest('.column');
+    if (!col) return;
+    e.preventDefault();
+    const id = e.dataTransfer.getData('text/plain') || draggingId;
+    moveLead(id, col.dataset.stage);
+  });
+
+  function moveLead(id, stage) {
+    const l = leads.find(x => x.id === id);
+    if (!l || l.stage === stage) return;
+    const from = STAGE[l.stage].name;
+    l.stage = stage;
+    l.history = l.history || [];
+    l.history.unshift({ at: nowStr(), text: `단계 이동: ${from} → ${STAGE[stage].name}` });
+    save(); render();
+    toast(`${l.company} → ${STAGE[stage].name}` + (stage === 'won' ? ' 🎉' : ''));
+  }
+
+  // ---------- Modal ----------
+  const backdrop = $('backdrop'), form = $('form');
+  form.stage.innerHTML = STAGES.map(s => `<option value="${s.id}">${s.name}</option>`).join('');
+
+  board.addEventListener('click', e => {
+    const add = e.target.closest('[data-add]');
+    if (add) return openForm(null, add.dataset.add);
+    const card = e.target.closest('.card');
+    if (card) openForm(card.dataset.id);
+  });
+  $('addBtn').addEventListener('click', () => openForm(null, 'lead'));
+
+  function openForm(id, stage) {
+    editingId = id;
+    form.reset();
+    const l = id ? leads.find(x => x.id === id) : null;
+    $('formTitle').textContent = l ? '리드 수정' : '새 리드';
+    $('deleteBtn').hidden = !l;
+    if (l) {
+      for (const k of ['company','contact','email','phone','stage','priority','owner','nextAction','nextDate','source','closeDate','notes']) {
+        if (form[k]) form[k].value = l[k] ?? '';
+      }
+      form.value.value = l.value ? Number(l.value).toLocaleString('ko-KR') : '';
+      const h = l.history || [];
+      $('history').hidden = !h.length;
+      $('historyList').innerHTML = h.map(x => `<li><time>${esc(x.at)}</time>${esc(x.text)}</li>`).join('');
+    } else {
+      form.stage.value = stage || 'lead';
+      form.priority.value = 'mid';
+      $('history').hidden = true;
+    }
+    backdrop.classList.add('open');
+    setTimeout(() => form.company.focus(), 30);
+  }
+  function closeForm() { backdrop.classList.remove('open'); editingId = null; }
+
+  backdrop.addEventListener('mousedown', e => { if (e.target === backdrop) closeForm(); });
+  form.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeForm));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && backdrop.classList.contains('open')) closeForm();
+    if (e.key === 'n' && !backdrop.classList.contains('open') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+      e.preventDefault(); openForm(null, 'lead');
+    }
+  });
+
+  form.value.addEventListener('input', () => {
+    const n = parseNum(form.value.value);
+    form.value.value = n ? n.toLocaleString('ko-KR') : '';
+  });
+
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const data = {
+      company: form.company.value.trim(),
+      contact: form.contact.value.trim(),
+      email: form.email.value.trim(),
+      phone: form.phone.value.trim(),
+      value: parseNum(form.value.value),
+      stage: form.stage.value,
+      priority: form.priority.value,
+      owner: form.owner.value.trim(),
+      nextAction: form.nextAction.value.trim(),
+      nextDate: form.nextDate.value,
+      source: form.source.value,
+      closeDate: form.closeDate.value,
+      notes: form.notes.value.trim(),
+    };
+    if (!data.company) return form.company.focus();
+    if (editingId) {
+      const l = leads.find(x => x.id === editingId);
+      const changes = [];
+      if (l.stage !== data.stage) changes.push(`단계 이동: ${STAGE[l.stage].name} → ${STAGE[data.stage].name}`);
+      if ((Number(l.value) || 0) !== data.value) changes.push(`금액 변경: ${fullWon(l.value)} → ${fullWon(data.value)}`);
+      if (!changes.length) changes.push('정보 수정');
+      Object.assign(l, data);
+      l.history = [...changes.map(text => ({ at: nowStr(), text })), ...(l.history || [])];
+      toast('저장했습니다');
+    } else {
+      leads.push({ id: uid(), createdAt: nowStr(), ...data, history: [{ at: nowStr(), text: `리드 생성 (${STAGE[data.stage].name})` }] });
+      toast(`${data.company} 추가됨`);
+    }
+    save(); closeForm(); render();
+  });
+
+  $('deleteBtn').addEventListener('click', () => {
+    const l = leads.find(x => x.id === editingId);
+    if (!l || !confirm(`"${l.company}" 리드를 삭제할까요?`)) return;
+    leads = leads.filter(x => x.id !== editingId);
+    save(); closeForm(); render(); toast('삭제했습니다');
+  });
+
+  // ---------- Toolbar ----------
+  [searchEl, ownerEl, prioEl].forEach(el => el.addEventListener('input', render));
+
+  const exportJSON = () => download(`pipeline-backup-${todayStr()}.json`, JSON.stringify(leads, null, 2), 'application/json');
+  $('backupBtn').addEventListener('click', exportJSON);
+
+  const menuList = $('menuList');
+  $('menuBtn').addEventListener('click', e => { e.stopPropagation(); menuList.classList.toggle('open'); });
+  document.addEventListener('click', () => menuList.classList.remove('open'));
+  menuList.addEventListener('click', e => {
+    const act = e.target.closest('[data-act]')?.dataset.act;
+    menuList.classList.remove('open');
+    if (act === 'csv') exportCSV();
+    if (act === 'export') exportJSON();
+    if (act === 'import') $('importFile').click();
+    if (act === 'sample' && confirm('현재 데이터를 지우고 샘플 데이터로 바꿀까요?')) { leads = sampleData(); save(); render(); toast('샘플 데이터로 초기화'); }
+    if (act === 'clear' && confirm('모든 리드를 삭제할까요? 되돌릴 수 없습니다.')) { leads = []; save(); render(); toast('모든 데이터 삭제됨'); }
+  });
+
+  $('importFile').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data)) throw new Error('형식 오류');
+      leads = data.filter(l => l && l.company).map(l => ({
+        ...l, id: l.id || uid(), stage: STAGE[l.stage] ? l.stage : 'lead', history: l.history || [],
+      }));
+      save(); render(); toast(`${leads.length}건 불러옴`);
+    } catch (err) { alert('JSON 파일을 읽을 수 없습니다: ' + err.message); }
+    e.target.value = '';
+  });
+
+  function exportCSV() {
+    const cols = [['company','회사명'],['contact','담당자'],['email','이메일'],['phone','전화'],['value','예상금액'],['stage','단계'],['priority','우선순위'],['owner','영업담당'],['nextAction','다음 액션'],['nextDate','다음 액션 날짜'],['source','유입경로'],['closeDate','예상 마감일'],['notes','메모'],['createdAt','생성일']];
+    const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const rows = [cols.map(c => cell(c[1])).join(',')].concat(
+      leads.map(l => cols.map(([k]) =>
+        cell(k === 'stage' ? STAGE[l.stage]?.name : k === 'priority' ? PRIORITY_LABEL[l.priority] : l[k])
+      ).join(','))
+    );
+    download(`pipeline-${todayStr()}.csv`, '﻿' + rows.join('\r\n'), 'text/csv');
+  }
+
+  function download(name, content, type) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([content], { type }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  $('todayLabel').textContent = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' });
+
+  save();
+  render();
+})();
+</script>
+</body>
+</html>
